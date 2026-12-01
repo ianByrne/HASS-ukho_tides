@@ -165,7 +165,7 @@ class UkhoTidesSensor(CoordinatorEntity):
                 ]
             )
 
-        now = datetime.utcnow().replace(tzinfo=timezone.utc)
+        now = datetime.now(timezone.utc)
 
         for event_type in ['HighWater', 'LowWater']:
             next_event = next((p for p in next_predictions if p["tidal_event"].event_type == event_type), None)
@@ -195,7 +195,7 @@ class UkhoTidesSensor(CoordinatorEntity):
         return self._attrs
 
     def get_next_predictions(self) -> [{datetime, TidalEvent}]:
-        now = datetime.utcnow().replace(tzinfo=timezone.utc)
+        now = datetime.now(timezone.utc)
         next_predictions = []
 
         for tidal_event in self.coordinator.data:
@@ -218,7 +218,7 @@ class UkhoTidesDataUpdateCoordinator(DataUpdateCoordinator):
         super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=update_interval)
 
     async def _async_update_data(self) -> List[TidalEvent]:
-        now = datetime.utcnow().replace(tzinfo=timezone.utc)
+        now = datetime.now(timezone.utc)
 
         # As predictions rarely change, only refresh from the API infrequently
         if (
