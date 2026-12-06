@@ -1,59 +1,64 @@
 {
-    "config": {
-        "abort": {
-            "already_configured": "Device is already configured"
-        },
-        "error": {
-            "cannot_connect": "Failed to connect",
-            "invalid_auth": "Invalid authentication",
-            "unknown": "Unexpected error"
-        },
-        "step": {
-            "user": {
-                "data": {
-                    "api_level": "API Level",
-                    "api_key": "API Key"
-                },
-                "title":"Authentication",
-                "description": "You will need to sign up for a free Admiralty account to obtain an api key. See the documentation for details on how to do this\n\nhttps://github.com/ianByrne/HASS_Integration_UKHOTides"
-            },
-            "station": {
-                "title": "Stations",
-                "description": "Select which stations to report on. You can update the name and any offsets on the next screen",
-                "data": {
-                  "stations": "Stations"
-                }
-              },
-              "station_settings": {
-                  "title": "Station Settings",
-                  "description": "Update the station names and offsets. This is a number in minutes from which to offset the tide data. The fields, from top to bottom, are 'Station Name', 'High Tide Offset', 'Low Tide Offset'",
-                  "data": {
-                    "station_name": "Name",
-                    "station_offset_high":"High Tide Offset",
-                    "station_offset_low":"Low Tide Offset"
-                  }
-                }
+  "title": "UKHO Tides",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Authentication",
+        "description": "You will need to sign up for a free Admiralty account to obtain an API key. See the documentation for details on how to do this: {docs_url}",
+        "data": {
+          "api_level": "API Level",
+          "api_key": "API Key"
         }
-    },
-    "options": {
-        "step": {
-            "init": {
-                "title": "Stations",
-                "description": "Select which stations to report on. You can update the name and any offsets on the next screen",
-                "data": {
-                  "stations": "Stations"
-                }
-              },
-              "station_settings": {
-                  "title": "Station Settings",
-                  "description": "Update the station names and offsets. This is a number in minutes from which to offset the tide data. The fields, from top to bottom, are 'Station Name', 'High Tide Offset', 'Low Tide Offset'",
-                  "data": {
-                    "station_name": "Name",
-                    "station_offset_high":"High Tide Offset",
-                    "station_offset_low":"Low Tide Offset"
-                  }
-                }
+      },
+      "station": {
+        "title": "Stations",
+        "description": "Select which stations to report on. You can update the name and any offsets on the next screen",
+        "data": {
+          "stations": "Stations"
         }
+      },
+      "station_settings": {
+        "title": "Station Settings",
+        "description": "Update the station names and offsets. This is a number in minutes from which to offset the tide data. The fields, from top to bottom, are 'Station Name', 'High Tide Offset', 'Low Tide Offset'",
+        "data": {
+          "station_name": "Name",
+          "station_offset_high": "High Tide Offset",
+          "station_offset_low": "Low Tide Offset"
+        }
+      }
     },
-    "title": "UKHO Tides"
+    "error": {
+      "cannot_connect": "Failed to connect",
+      "invalid_api_key": "Invalid API key",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "Device is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stations",
+        "description": "Select which stations to report on. You can update the name and any offsets on the next screen",
+        "data": {
+          "stations": "Stations"
+        }
+      },
+      "station_settings": {
+        "title": "Station Settings",
+        "description": "Update the station names and offsets. This is a number in minutes from which to offset the tide data. The fields, from top to bottom, are 'Station Name', 'High Tide Offset', 'Low Tide Offset'",
+        "data": {
+          "station_name": "Name",
+          "station_offset_high": "High Tide Offset",
+          "station_offset_low": "Low Tide Offset"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect",
+      "invalid_api_key": "Invalid API key",
+      "unknown": "Unexpected error"
+    }
+  }
 }

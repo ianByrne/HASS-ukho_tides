@@ -67,6 +67,9 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
+            description_placeholders={
+                "docs_url": "https://github.com/ianByrne/HASS-ukho_tides"
+            },
             data_schema=vol.Schema(
                 {
                     vol.Required(
