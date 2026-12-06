@@ -1,15 +1,15 @@
+import asyncio
 from datetime import datetime, timedelta, timezone
 import logging
 from operator import itemgetter
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Callable, List, Optional
 
 from aiohttp.client_exceptions import ClientConnectorError
-from async_timeout import timeout
-from ukhotides import ApiError, InvalidApiKeyError, TidalEvent, UkhoTides
+from ukhotides import ApiError, ApiLevel, InvalidApiKeyError, TidalEvent, UkhoTides
 import voluptuous as vol
 
 from homeassistant import config_entries, core
-from homeassistant.components.sensor import PLATFORM_SCHEMA
+from homeassistant.components.sensor import PLATFORM_SCHEMA, SensorEntity
 from homeassistant.const import ATTR_ATTRIBUTION, CONF_API_KEY
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -61,7 +61,11 @@ async def async_setup_platform(
     discovery_info: Optional[DiscoveryInfoType] = None,
 ) -> None:
     session = async_get_clientsession(hass)
-    ukhotides = UkhoTides(session, config[CONF_API_KEY])
+    ukhotides = UkhoTides(
+        session,
+        config[CONF_API_KEY],
+        ApiLevel[config.get(CONF_API_LEVEL) or ApiLevel.Discovery.name],
+    )
 
     sensors = []
 
@@ -89,7 +93,11 @@ async def async_setup_entry(
         config.update(entry.options)
 
     session = async_get_clientsession(hass)
-    ukhotides = UkhoTides(session, config[CONF_API_KEY])
+    ukhotides = UkhoTides(
+        session,
+        config[CONF_API_KEY],
+        ApiLevel[config.get(CONF_API_LEVEL) or ApiLevel.Discovery.name],
+    )
 
     sensors = []
 
@@ -108,7 +116,7 @@ async def async_setup_entry(
     async_add_entities(sensors, update_before_add=True)
 
 
-class UkhoTidesSensor(CoordinatorEntity):
+class UkhoTidesSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, name):
         super().__init__(coordinator)
         self._name = name + " Tide"
@@ -126,11 +134,11 @@ class UkhoTidesSensor(CoordinatorEntity):
         return self.coordinator.station[CONF_STATION_ID]
 
     @property
-    def state(self):
-        if self.coordinator.data is None:
-            return None
-
+    def native_value(self):
         next_predictions = self.get_next_predictions()
+
+        if not next_predictions:
+            return None
 
         if next_predictions[0]["tidal_event"].event_type == "HighWater":
             return "Rising"
@@ -139,10 +147,10 @@ class UkhoTidesSensor(CoordinatorEntity):
 
     @property
     def icon(self):
-        if self.coordinator.data is None:
-            return None
-
         next_predictions = self.get_next_predictions()
+
+        if not next_predictions:
+            return None
 
         if next_predictions[0]["tidal_event"].event_type == "HighWater":
             return ATTR_ICON_RISING
@@ -153,8 +161,8 @@ class UkhoTidesSensor(CoordinatorEntity):
     def extra_state_attributes(self):
         next_predictions = self.get_next_predictions()
 
-        if next_predictions is None:
-            return None
+        if not next_predictions:
+            return self._attrs
 
         self._attrs[f"predictions"] = []
         for p in self.coordinator.data:
@@ -198,7 +206,7 @@ class UkhoTidesSensor(CoordinatorEntity):
         now = datetime.now(timezone.utc)
         next_predictions = []
 
-        for tidal_event in self.coordinator.data:
+        for tidal_event in self.coordinator.data or []:
             if tidal_event["tidal_event_datetime"] > now:
                 next_predictions.append(tidal_event)
 
@@ -229,7 +237,7 @@ class UkhoTidesDataUpdateCoordinator(DataUpdateCoordinator):
             _LOGGER.debug("Re-downloading tide data")
 
             try:
-                async with timeout(10):
+                async with asyncio.timeout(10):
                     tidal_events = await self._ukhotides.async_get_tidal_events(
                         self.station[CONF_STATION_ID]
                     )

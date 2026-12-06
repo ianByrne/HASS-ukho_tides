@@ -1,11 +1,12 @@
 {
   "domain": "ukho_tides",
   "name": "UKHO Tides",
-  "config_flow": true,
-  "documentation": "https://github.com/ianByrne/HASS_Integration_UKHOTides",
-  "requirements": ["ukhotides==1.1.2"],
-  "dependencies": [],
   "codeowners": ["@ianByrne"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/ianByrne/HASS-ukho_tides",
   "iot_class": "cloud_polling",
-  "version": "1.1.2"
+  "issue_tracker": "https://github.com/ianByrne/HASS-ukho_tides/issues",
+  "requirements": ["ukhotides==1.1.2"],
+  "version": "1.1.3"
 }
