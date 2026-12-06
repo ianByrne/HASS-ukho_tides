@@ -1,12 +1,10 @@
 import asyncio
-from copy import deepcopy
 import logging
 from typing import Any, Dict
 
 from aiohttp import ClientError
 from aiohttp.client_exceptions import ClientConnectorError
-from async_timeout import timeout
-from ukhotides import ApiError, ApiLevel, InvalidApiKeyError, Station, UkhoTides
+from ukhotides import ApiError, ApiLevel, InvalidApiKeyError, UkhoTides
 import voluptuous as vol
 
 from homeassistant import config_entries
@@ -40,7 +38,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             session = async_get_clientsession(self.hass)
 
             try:
-                async with timeout(10):
+                async with asyncio.timeout(10):
                     ukhotides = UkhoTides(
                         session,
                         user_input[CONF_API_KEY],
@@ -175,17 +173,32 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         self, user_input: Dict[str, Any] = None
     ) -> Dict[str, Any]:
         errors: Dict[str, str] = {}
+        all_stations: Dict[str, str] = {}
 
         session = async_get_clientsession(self.hass)
         self.data = self.hass.data[DOMAIN][self.config_entry.entry_id]
 
-        try:
-            async with timeout(10):
-                api_key = self.data[CONF_API_KEY]
+        # Get currently registered entities
+        entity_registry = er.async_get(self.hass)
+        registered_entities = er.async_entries_for_config_entry(
+            entity_registry, self.config_entry.entry_id
+        )
 
+        # Default values for the multi-select
+        registered_stations_unique_to_entity = {
+            e.unique_id: e.entity_id for e in registered_entities
+        }
+
+        registered_stations_entity_to_unique = {
+            e.entity_id: e.unique_id for e in registered_entities
+        }
+
+        try:
+            async with asyncio.timeout(10):
                 ukhotides = UkhoTides(
                     session,
-                    api_key,
+                    self.data[CONF_API_KEY],
+                    ApiLevel[self.data.get(CONF_API_LEVEL, ApiLevel.Discovery.name)],
                 )
 
                 # Get all stations
@@ -204,21 +217,6 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             errors["base"] = "unknown"
 
         else:
-            # Get currently registered entities
-            entity_registry = er.async_get(self.hass)
-            registered_entities = er.async_entries_for_config_entry(
-                entity_registry, self.config_entry.entry_id
-            )
-
-            # Default values for the multi-select
-            registered_stations_unique_to_entity = {
-                e.unique_id: e.entity_id for e in registered_entities
-            }
-
-            registered_stations_entity_to_unique = {
-                e.entity_id: e.unique_id for e in registered_entities
-            }
-
             if user_input is not None:
                 # Remove any unchecked stations
                 removed_unique_ids = [
