@@ -277,7 +277,7 @@ class UkhoTidesDataUpdateCoordinator(DataUpdateCoordinator):
                             }
                         )
 
-                    # Stack Overflow voodoo (comprehension) to get distinct events
+                    # Keep distinct events
                     self._data = [
                         i
                         for n, i in enumerate(self._data)
