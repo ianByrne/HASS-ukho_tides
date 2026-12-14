@@ -161,11 +161,17 @@ title: Local Tides
 
 Note that a full list of icons can be found at the [Material Design Icons site](https://materialdesignicons.com/icon/home-assistant).
 
-# TODO
+# Development
 
-- Webhooks to automate distribution and versioning
-- Submit to HACS
-- Submit to HASS
+The tests run against a real in-memory Home Assistant instance using [pytest-homeassistant-custom-component](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component). The UKHO API is mocked, so no API key is needed. Python 3.14 is required:
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/pip install -r requirements_test.txt
+.venv/bin/pytest
+```
+
+When moving to a newer Home Assistant release, bump `pytest-homeassistant-custom-component` in `requirements_test.txt`. Each release of it pins one Home Assistant version. If `ukhotides` changes in `manifest.json`, change it in `requirements_test.txt` too.
 
 # Attribution
 

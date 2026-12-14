@@ -1,0 +1,4 @@
+# Pins the matching homeassistant release; bump together with HA.
+pytest-homeassistant-custom-component==0.13.375
+# Mirrors manifest.json "requirements": HA does not install them under test.
+ukhotides==1.1.2
